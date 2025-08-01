@@ -2,10 +2,46 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Internet and Network Permissions -->
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.telephony"
+        android:required="false" />
+
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    
+    <!-- SMS and Phone Permissions -->
     <uses-permission android:name="android.permission.SEND_SMS" />
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <uses-permission android:name="android.permission.RECEIVE_SMS" />
+    
+    <!-- Location Permissions for Nearby Airports -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    
+    <!-- Camera and Storage Permissions -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" 
+        android:maxSdkVersion="28" />
+    
+    <!-- Biometric Authentication -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <uses-permission android:name="android.permission.USE_FINGERPRINT" />
+    
+    <!-- Wake Lock for Background Tasks -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    
+    <!-- Vibration for Notifications -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+    
+    <!-- Call Log for Emergency Contacts -->
+    <uses-permission android:name="android.permission.READ_CALL_LOG" />
 
     <application
         android:name=".TicketBookingApplication"
@@ -16,48 +52,128 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.TicketBooking">
+        android:theme="@style/Theme.TicketBooking"
+        android:usesCleartextTraffic="false"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:requestLegacyExternalStorage="false"
+        tools:targetApi="31">
+        
+        <!-- Firebase Messaging Service -->
+        <service
+            android:name=".Services.TicketBookingFirebaseMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+        
+        <!-- Activities -->
         <activity
             android:name=".Activities.Profile.UserProfileActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+            
         <activity
             android:name=".Activities.Auth.SignInActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize"
+            android:launchMode="singleTop" />
+            
         <activity
             android:name=".Activities.Auth.SignUpActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize"
+            android:launchMode="singleTop" />
+            
         <activity
             android:name=".Activities.TicketDetail.TicketDetailActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:launchMode="singleTop" />
+            
         <activity
             android:name=".Activities.SeatSelect.SeatSelectActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:launchMode="singleTop" />
+            
         <activity
             android:name=".Activities.SearchResult.SearchResultActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:launchMode="singleTop" />
+            
         <activity
             android:name=".Activities.DashBoard.DashboardActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:launchMode="singleTop" />
+            
+        <activity
+            android:name=".Activities.Offers.OffersActivity"
+            android:exported="false"
+            android:launchMode="singleTop" />
+            
+        <activity
+            android:name=".Activities.RecentDownloadsActivity"
+            android:exported="false"
+            android:launchMode="singleTop" />
+            
+        <!-- Splash Activity -->
         <activity
             android:name=".Activities.SplashActivity"
-            android:exported="true">
+            android:exported="true"
+            android:theme="@style/Theme.TicketBooking.Splash"
+            android:launchMode="singleTop">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        
+        <!-- Main Activity -->
         <activity
-            android:name=".Activities.Offers.OffersActivity"
-            android:exported="false" />
-        <activity
-            android:name=".Activities.RecentDownloadsActivity"
-            android:exported="false" />
-        <activity
-            android:name=".MainActivity"
+            android:name=".Activities.MainActivity"
             android:exported="true"
             android:label="@string/app_name"
+            android:theme="@style/Theme.TicketBooking"
+            android:launchMode="singleTop"
+            android:windowSoftInputMode="adjustResize" />
+            
+        <!-- Deep Link Handling -->
+        <activity
+            android:name=".Activities.DeepLinkActivity"
+            android:exported="true"
+            android:launchMode="singleTask">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="ticketbooking" />
+            </intent-filter>
+        </activity>
+        
+        <!-- Database Viewer Activity (for debugging) -->
+        <activity
+            android:name=".Activities.DatabaseViewerActivity"
+            android:exported="true"
+            android:label="Database Viewer"
             android:theme="@style/Theme.TicketBooking" />
+            
+        <!-- Data Viewer Activity (for viewing all data) -->
+        <activity
+            android:name=".Activities.DataViewerActivity"
+            android:exported="true"
+            android:label="Data Viewer"
+            android:theme="@style/Theme.TicketBooking" />
+        
+        <!-- File Provider for Sharing -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+        
     </application>
 
 </manifest>

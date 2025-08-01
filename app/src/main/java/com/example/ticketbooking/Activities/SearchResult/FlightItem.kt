@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.Text
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -147,17 +147,17 @@ fun FlightItem(item: FlightModel, index: Int) {
                     bottom.linkTo(seatIcon.bottom)
                 }
         )
-          Text(
-              text = item.from,
-              fontSize = 14.sp,
-              color = Color.Black,
-              modifier = Modifier
-                  .padding(start = 16.dp)
-                  .constrainAs(fromTxt){
-                      top.linkTo(timeTxt.bottom)
-                      start.linkTo(parent.start)
-                  }
-          )
+        Text(
+            text = item.from,
+            fontSize = 14.sp,
+            color = Color.Black,
+            modifier = Modifier
+                .padding(start = 16.dp)
+                .constrainAs(fromTxt){
+                    top.linkTo(timeTxt.bottom)
+                    start.linkTo(parent.start)
+                }
+        )
 
         Text(
             text = item.fromShort,

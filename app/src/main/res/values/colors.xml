@@ -15,4 +15,9 @@
     <color name="darkPurple2">#2D055A</color>
     <color name="green">#11D244</color>
     <color name="grey">#BEBEBE</color>
+    <color name="red">#FF0000</color>
+    <color name="colorBackground">#FFFFFF</color>
+    <color name="colorBackgroundLight">#FFFFFF</color>
+    <color name="colorBackgroundDark">#121212</color>
+    <color name="colorBackgroundSurface">#F5F5F5</color>
 </resources>

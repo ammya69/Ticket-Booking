@@ -10,7 +10,7 @@ data class TicketData(
     val userId: String = "",
     val flightDetails: Map<String, Any> = mapOf(),
     val bookingDate: Date = Date(),
-    val downloadDate: Date? = null,
+    val downloadDate: Any? = null, // Accept Any? to handle both Long and Timestamp from Firestore
     val status: String = "booked", // booked, downloaded, cancelled
     val price: Double = 0.0,
     val seatNumber: String = "",
@@ -131,14 +131,12 @@ class FirebaseHelper {
         return try {
             val updates = mapOf(
                 "status" to status,
-                "downloadDate" to (if (status == "downloaded") Date() else null)
+                "downloadDate" to (if (status == "downloaded") System.currentTimeMillis() else null) // Use Long
             )
-            
             db.collection(ticketsCollection)
                 .document(ticketId)
                 .update(updates)
                 .await()
-            
             Log.d(TAG, "Ticket status updated successfully: $ticketId")
             Result.success(Unit)
         } catch (e: Exception) {
@@ -259,4 +257,4 @@ class FirebaseHelper {
             Result.failure(e)
         }
     }
-} 
+}

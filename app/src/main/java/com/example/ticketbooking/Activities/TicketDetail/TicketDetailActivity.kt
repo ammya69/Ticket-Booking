@@ -5,11 +5,11 @@ import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import com.example.ticketbooking.Activities.StatusTopBarColour
+import com.example.ticketbooking.Activities.DashBoard.DashboardActivity
+import com.example.ticketbooking.Activities.SeatSelect.SeatSelectActivity
+import java.io.Serializable
 import com.example.ticketbooking.Domain.FlightModel
-import com.example.ticketbooking.R
 import com.example.ticketbooking.Utils.GoogleSignInHelper
 import com.example.ticketbooking.Utils.SmsHelper
 import com.example.ticketbooking.Utils.UserPreferences
@@ -23,6 +23,12 @@ import com.example.ticketbooking.Utils.TicketData
 import java.util.Date
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 
 
 class TicketDetailActivity : AppCompatActivity() {
@@ -62,6 +68,35 @@ class TicketDetailActivity : AppCompatActivity() {
                     downloadTicketAndSendSms(flight)
                 }
             )
+            // Add a "Book" button or similar in your UI:
+            Button(
+                onClick = {
+                    // After booking, go to DashboardActivity (main page)
+                    val intent = Intent(this, DashboardActivity::class.java)
+                    intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
+                    startActivity(intent)
+                    finish()
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 16.dp)
+            ) {
+                Text("Book Ticket")
+            }
+            // Button to confirm and select seats (navigate to SeatSelectActivity)
+            Button(
+                onClick = {
+                    val intent = Intent(this, SeatSelectActivity::class.java)
+                    intent.putExtra("flight", flight as Serializable)
+                    startActivity(intent)
+                    finish()
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 16.dp)
+            ) {
+                Text("Confirm & Select Seats")
+            }
         }
     }
     
@@ -129,7 +164,7 @@ class TicketDetailActivity : AppCompatActivity() {
                     userId = userId,
                     flightDetails = flightDetails,
                     bookingDate = Date(),
-                    downloadDate = Date(),
+                    downloadDate = Date().time,
                     status = "downloaded",
                     price = flight.price,
                     seatNumber = flight.classSeat,

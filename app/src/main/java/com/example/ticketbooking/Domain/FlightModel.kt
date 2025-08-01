@@ -17,5 +17,6 @@ data class FlightModel(
     var reservedSeats: String = "",
     var time: String = "",
     var to: String = "",
-    var toShort: String = ""
+    var toShort: String = "",
+    var flightNumber:String = " "
 ) : Serializable

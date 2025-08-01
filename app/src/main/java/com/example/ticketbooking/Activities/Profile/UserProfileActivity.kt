@@ -5,13 +5,15 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.*
+import androidx.compose.material3.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,6 +70,7 @@ class UserProfileActivity : AppCompatActivity() {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Preview(showBackground = true)
 @Composable
 fun UserProfileScreen(
@@ -132,8 +135,9 @@ fun UserProfileScreen(
                     )
                 }
             },
-            backgroundColor = colorResource(R.color.darkPurple),
-            elevation = 0.dp
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = colorResource(R.color.darkPurple)
+            ),
         )
         
         if (isLoading) {
@@ -155,8 +159,10 @@ fun UserProfileScreen(
                             .fillMaxWidth()
                             .padding(bottom = 16.dp),
                         shape = RoundedCornerShape(16.dp),
-                        backgroundColor = colorResource(R.color.darkPurple),
-                        elevation = 8.dp
+                        colors = CardDefaults.cardColors(
+                            containerColor = colorResource(R.color.darkPurple)
+                        ),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
                     ) {
                         Column(
                             modifier = Modifier.padding(24.dp),
@@ -223,8 +229,10 @@ fun UserProfileScreen(
                             .fillMaxWidth()
                             .padding(bottom = 16.dp),
                         shape = RoundedCornerShape(16.dp),
-                        backgroundColor = colorResource(R.color.darkPurple),
-                        elevation = 8.dp
+                        colors = CardDefaults.cardColors(
+                            containerColor = colorResource(R.color.darkPurple)
+                        ),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
                     ) {
                         Column(
                             modifier = Modifier.padding(24.dp)
@@ -277,8 +285,10 @@ fun UserProfileScreen(
                             .fillMaxWidth()
                             .padding(bottom = 16.dp),
                         shape = RoundedCornerShape(16.dp),
-                        backgroundColor = colorResource(R.color.darkPurple),
-                        elevation = 8.dp
+                        colors = CardDefaults.cardColors(
+                            containerColor = colorResource(R.color.darkPurple)
+                        ),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
                     ) {
                         Column(
                             modifier = Modifier.padding(24.dp)
@@ -301,7 +311,7 @@ fun UserProfileScreen(
                                 colors = ButtonDefaults.outlinedButtonColors(
                                     contentColor = Color.White
                                 ),
-                                border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.3f))
+                                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.3f))
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.ExitToApp,
@@ -321,7 +331,7 @@ fun UserProfileScreen(
                                 colors = ButtonDefaults.outlinedButtonColors(
                                     contentColor = Color.Red
                                 ),
-                                border = androidx.compose.foundation.BorderStroke(1.dp, Color.Red)
+                                border = BorderStroke(1.dp, Color.Red)
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Delete,

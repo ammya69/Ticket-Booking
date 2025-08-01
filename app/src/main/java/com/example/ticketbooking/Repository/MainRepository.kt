@@ -1,6 +1,6 @@
 package com.example.ticketbooking.Repository
 
-import android.app.DownloadManager
+import android.content.Context
 import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -9,10 +9,9 @@ import com.example.ticketbooking.Domain.LocationModel
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.FirebaseDatabase
-import com.google.firebase.database.Query
 import com.google.firebase.database.ValueEventListener
 
-class MainRepository {
+class MainRepository(context: Context) {
     private val firebaseDatabase = FirebaseDatabase.getInstance()
 
     init {
@@ -28,32 +27,32 @@ class MainRepository {
             }
     }
 
-    fun loadLocation(): LiveData<MutableList<LocationModel>>{
+    fun loadLocation(): LiveData<MutableList<LocationModel>> {
         val listData = MutableLiveData<MutableList<LocationModel>>()
         val ref = firebaseDatabase.getReference("Flights")
         Log.d("Firebase", "Attempting to load locations from flights data")
-        
-        ref.addValueEventListener(object : ValueEventListener{
+
+        ref.addValueEventListener(object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
-               val list = mutableListOf<LocationModel>()
+                val list = mutableListOf<LocationModel>()
                 Log.d("Firebase", "Data received, ${snapshot.childrenCount} flights")
-                
+
                 val uniqueLocations = mutableSetOf<String>()
-                
-                for (childSnapshot in snapshot.children){
+
+                for (childSnapshot in snapshot.children) {
                     if (childSnapshot.exists()) {
                         val from = childSnapshot.child("from").getValue(String::class.java) ?: ""
                         val to = childSnapshot.child("to").getValue(String::class.java) ?: ""
-                        
+
                         // Extract location names (remove airport codes)
                         val fromLocation = from.replace(Regex("\\([A-Z]{3}\\)"), "").trim()
                         val toLocation = to.replace(Regex("\\([A-Z]{3}\\)"), "").trim()
-                        
+
                         uniqueLocations.add(fromLocation)
                         uniqueLocations.add(toLocation)
                     }
                 }
-                
+
                 // Convert to LocationModel list
                 uniqueLocations.forEachIndexed { index, locationName ->
                     if (locationName.isNotEmpty()) {
@@ -61,42 +60,42 @@ class MainRepository {
                         Log.d("Firebase", "Added location - $locationName")
                     }
                 }
-                
+
                 Log.d("Firebase", "Total unique locations: ${list.size}")
-                listData.value = list
+                listData.postValue(list)
             }
 
             override fun onCancelled(error: DatabaseError) {
                 Log.e("Firebase", "Error loading locations: ${error.message}")
                 Log.e("Firebase", "Error code: ${error.code}")
                 Log.e("Firebase", "Error details: ${error.details}")
-                listData.value = mutableListOf()
+                listData.postValue(mutableListOf())
             }
 
         })
         return listData
     }
 
-    fun loadFiltered(from: String,to: String): LiveData<MutableList<FlightModel>>{
+    fun loadFiltered(from: String, to: String): LiveData<MutableList<FlightModel>> {
         val listData = MutableLiveData<MutableList<FlightModel>>()
         val ref = firebaseDatabase.getReference("Flights")
-        
+
         Log.d("Firebase", "Searching flights from: $from to: $to")
-        
+
         ref.addListenerForSingleValueEvent(object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
                 val lists = mutableListOf<FlightModel>()
                 Log.d("Firebase", "Flight search results: ${snapshot.childrenCount} flights found")
-                
-                for (childSnapshot in snapshot.children){
+
+                for (childSnapshot in snapshot.children) {
                     if (childSnapshot.exists()) {
                         val flightFrom = childSnapshot.child("from").getValue(String::class.java) ?: ""
                         val flightTo = childSnapshot.child("to").getValue(String::class.java) ?: ""
-                        
+
                         // Extract location names (remove airport codes)
                         val fromLocation = flightFrom.replace(Regex("\\([A-Z]{3}\\)"), "").trim()
                         val toLocation = flightTo.replace(Regex("\\([A-Z]{3}\\)"), "").trim()
-                        
+
                         if (fromLocation == from && toLocation == to) {
                             val flight = FlightModel(
                                 airlineLogo = childSnapshot.child("airlineLogo").getValue(String::class.java) ?: "",
@@ -119,17 +118,17 @@ class MainRepository {
                         }
                     }
                 }
-                listData.value = lists
+                listData.postValue(lists)
                 Log.d("Firebase", "Total matching flights: ${lists.size}")
             }
 
             override fun onCancelled(error: DatabaseError) {
                 Log.e("Firebase", "Error searching flights: ${error.message}")
                 Log.e("Firebase", "Error code: ${error.code}")
-                listData.value = mutableListOf()
+                listData.postValue(mutableListOf())
             }
         })
-          return listData
+        return listData
     }
 }
 

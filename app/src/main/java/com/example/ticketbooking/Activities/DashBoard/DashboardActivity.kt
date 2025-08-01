@@ -22,8 +22,8 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.Text
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -51,8 +51,10 @@ import com.example.ticketbooking.Activities.DashBoard.DropDownList
 import com.example.ticketbooking.Activities.DashBoard.MyBottomBar
 import com.example.ticketbooking.Activities.DashBoard.PassengerCounter
 import com.example.ticketbooking.Activities.DashBoard.TopBar
+import androidx.hilt.navigation.compose.hiltViewModel
+import dagger.hilt.android.AndroidEntryPoint
 
-
+@AndroidEntryPoint
 class DashboardActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -67,7 +69,7 @@ class DashboardActivity : AppCompatActivity() {
 @Preview
 fun MainScreen() {
     val locations = remember { mutableStateListOf<LocationModel>() }
-    val viewModel = MainViewModel()
+    val viewModel: MainViewModel = hiltViewModel()
     var showLocationLoading by remember { mutableStateOf(true) }
     var from by remember { mutableStateOf("") }
     var to by remember { mutableStateOf("") }
@@ -80,12 +82,12 @@ fun MainScreen() {
 
     StatusTopBarColour()
     LaunchedEffect(Unit) {
-        viewModel.loadLocations().observeForever { result ->
+        viewModel.loadLocations().observeForever { result: List<LocationModel> ->
             locations.clear()
             locations.addAll(result)
             showLocationLoading = false
             android.util.Log.d("Firebase", "UI Debug: Loaded ${result.size} locations")
-            result.forEach { location ->
+            result.forEach { location: LocationModel ->
                 android.util.Log.d("Firebase", "UI Debug: Location - ${location.Name}")
             }
         }
@@ -229,3 +231,4 @@ fun YellowTitle(text: String, modifier: Modifier = Modifier) {
         modifier = modifier
     )
 }
+
